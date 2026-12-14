@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#ffffff">
+<title>Mishra.ji — HTML Viewer</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--blue:#438fca;--teal:#08c7ad;--dark:#5d5e62;--border:#d8d8d8;--ink:#333;--muted:#777}
+*{box-sizing:border-box}body{margin:0;background:#fff;color:var(--ink);font-family:Inter,Arial,sans-serif}
+header{height:68px;border-bottom:1px solid #eee;display:flex;align-items:center;justify-content:space-between;padding:0 max(20px,calc((100% - 1180px)/2));position:sticky;top:0;background:#fff;z-index:5}
+.brand{font-size:25px;font-weight:750;letter-spacing:-1px;color:#20242b}.brand span{color:var(--blue)}
+.menu{font-size:24px;color:#555}
+main{max-width:1180px;margin:auto;padding:18px 18px 60px}
+h1{font-size:clamp(32px,5vw,54px);margin:8px 0 22px;font-weight:700;letter-spacing:-1.8px}
+.workspace{border:1px solid #bbb;box-shadow:0 2px 8px #0000000a}
+.bar{height:58px;background:var(--dark);display:flex;align-items:center;gap:5px;padding:0 9px;color:white}
+.iconbtn{border:0;background:transparent;color:white;min-width:43px;height:43px;border-radius:5px;font-size:22px;cursor:pointer;display:grid;place-items:center}
+.iconbtn:hover{background:#ffffff24}.spacer{flex:1}
+.editorwrap{display:flex;height:440px;background:#fff;position:relative}
+#lineNumbers{width:54px;flex:none;background:#eee;color:#555;text-align:right;padding:8px 12px 8px 0;line-height:24px;overflow:hidden;white-space:pre;font:16px/24px ui-monospace,monospace;user-select:none}
+#code{flex:1;width:calc(100% - 54px);border:0;outline:0;resize:none;padding:8px 12px;font:16px/24px ui-monospace,SFMono-Regular,Consolas,monospace;color:#333;white-space:pre;overflow:auto;tab-size:2}
+#code::placeholder{color:#aaa}
+.status{height:34px;background:#eee;border-top:1px solid #ddd;padding:6px 9px;font-size:14px;color:#555}
+.controls{margin:20px 0 36px;padding:18px;background:#fff;box-shadow:0 5px 24px #00000012;border-radius:8px;display:grid;gap:15px}
+.outlinebtn,.primarybtn,.runbtn{width:100%;min-height:54px;border-radius:7px;border:1px solid var(--border);background:#fff;color:#444;font:500 18px Inter,Arial;cursor:pointer}
+.outlinebtn:hover{background:#f7f7f7}.primarybtn{background:var(--blue);border-color:var(--blue);color:white;font-size:19px}.runbtn{background:var(--teal);border-color:var(--teal);color:#fff;font-size:19px}
+.row{display:flex;justify-content:center;align-items:center;gap:12px;flex-wrap:wrap}.checkbox{font-size:17px;color:#555;display:flex;gap:8px;align-items:center}.checkbox input{width:19px;height:19px;accent-color:#1688df}
+select{padding:11px 16px;border:1px solid #ccc;border-radius:6px;background:white;font:16px Inter;color:#444}
+.outputhead{height:54px;background:var(--dark);color:#fff;display:flex;align-items:center;padding:0 10px;gap:5px;font-size:17px;font-style:italic}
+#preview{display:block;width:100%;height:470px;border:0;background:white}
+.note{font-size:13px;color:#777;line-height:1.55;margin:10px 2px}
+.toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%);background:#222;color:white;padding:12px 18px;border-radius:8px;z-index:20;display:none;max-width:90%;font-size:14px}
+dialog{border:0;border-radius:12px;padding:22px;max-width:420px;width:calc(100% - 32px);box-shadow:0 12px 50px #0004}dialog::backdrop{background:#0006}dialog h3{margin:0 0 12px}dialog input{width:100%;padding:13px;border:1px solid #bbb;border-radius:7px;font-size:15px;margin:8px 0 14px}dialog .actions{display:flex;gap:8px}dialog button{padding:11px 16px;border:0;border-radius:7px;cursor:pointer;background:#eee;font-size:15px}dialog button.ok{background:var(--blue);color:white}
+@media(min-width:800px){.editorwrap{height:500px}#preview{height:550px}.controls{grid-template-columns:1fr 1fr;align-items:center}.controls .full{grid-column:1/-1}.controls .primarybtn,.controls .runbtn{min-height:60px}}
+@media(max-width:520px){header{height:58px}.brand{font-size:22px}main{padding:14px 12px 40px}h1{margin:8px 0 18px}.editorwrap{height:430px}.bar{height:52px;padding:0 5px}.iconbtn{min-width:37px;font-size:20px}.controls{padding:16px 12px}.outlinebtn,.primarybtn,.runbtn{min-height:53px;font-size:17px}#preview{height:430px}}
+</style>
+</head>
+<body>
+<header><div class="brand">Mishra<span>.ji</span></div><div class="menu" aria-label="Menu">☰</div></header>
+<main>
+<h1>HTML Viewer</h1>
+<section class="workspace" aria-label="HTML editor">
+ <div class="bar">
+  <button class="iconbtn" title="Beautify HTML" id="topBeautify">≡</button>
+  <button class="iconbtn" title="Format indent" id="indentIcon">☰</button>
+  <div class="spacer"></div>
+  <button class="iconbtn" title="History" id="history">◴</button>
+  <button class="iconbtn" title="Open HTML file" id="openFile">▱</button>
+  <button class="iconbtn" title="Save HTML" id="saveTop">▣</button>
+  <button class="iconbtn" title="Clear editor" id="clearTop">▤</button>
+  <button class="iconbtn" title="Copy HTML" id="copyTop">▢</button>
+ </div>
+ <div class="editorwrap"><div id="lineNumbers">1</div><textarea id="code" spellcheck="false" autocapitalize="off" autocomplete="off" placeholder="Paste or type your data here...."></textarea></div>
+ <div class="status" id="status">Ln: 1&nbsp; Col: 0</div>
+</section>
+<section class="controls">
+ <input id="fileInput" type="file" accept=".html,.htm,text/html" hidden>
+ <button class="outlinebtn full" id="fileBtn">⬆ &nbsp;File</button>
+ <button class="outlinebtn full" id="urlBtn">↪ &nbsp;URL</button>
+ <label class="checkbox full"><input type="checkbox" id="auto" checked> Auto Update</label>
+ <div class="row full"><select id="spaces" aria-label="Indentation"><option value="2">2 Space</option><option value="4">4 Space</option><option value="tab">Tab</option></select></div>
+ <button class="primarybtn full" id="beautify">☷ &nbsp;Beautify HTML</button>
+ <button class="runbtn full" id="run">▶ &nbsp;Run / View</button>
+ <button class="outlinebtn full" id="minify">☰ &nbsp;Minify HTML</button>
+ <button class="outlinebtn full" id="download">⬇ &nbsp;Download</button>
+</section>
+<section class="workspace">
+ <div class="outputhead"><span>Output</span><div class="spacer"></div>
+  <button class="iconbtn" title="Open preview in new tab" id="openPreview">□↗</button>
+  <button class="iconbtn" title="Save HTML" id="saveOutput">▣</button>
+  <button class="iconbtn" title="Clear output" id="clearOutput">▤</button>
+  <button class="iconbtn" title="Copy HTML" id="copyOutput">▢</button>
+  <button class="iconbtn" title="Download HTML" id="downloadOutput">☁</button>
+ </div>
+ <iframe id="preview" title="HTML Output" sandbox="allow-scripts allow-forms allow-modals allow-popups"></iframe>
+</section>
+<p class="note">Mishra.ji HTML Viewer — HTML preview runs in an isolated frame. URL loading uses this project's API when deployed with the included backend.</p>
+</main>
+<div class="toast" id="toast"></div>
+<dialog id="urlDialog"><h3>Load HTML from URL</h3><p style="color:#666;font-size:14px">Paste a public webpage or raw HTML file URL.</p><input id="urlInput" type="url" placeholder="https://example.com/page.html"><div class="actions"><button id="cancelUrl">Cancel</button><button class="ok" id="loadUrl">Load URL</button></div></dialog>
+<dialog id="historyDialog"><h3>Recent editor history</h3><div id="historyList" style="max-height:260px;overflow:auto"></div><div class="actions" style="margin-top:15px"><button id="closeHistory">Close</button></div></dialog>
+<script>
+const $=id=>document.getElementById(id), code=$('code'), frame=$('preview');
+let lastOutput='', historyItems=JSON.parse(localStorage.getItem('mishra_html_history')||'[]'), timer;
+function toast(msg){$('toast').textContent=msg;$('toast').style.display='block';clearTimeout(timer);timer=setTimeout(()=>$('toast').style.display='none',2600)}
+function updateLines(){let n=code.value.split('\n').length;$('lineNumbers').textContent=Array.from({length:n},(_,i)=>i+1).join('\n');$('lineNumbers').scrollTop=code.scrollTop}
+function updateStatus(){let p=code.selectionStart, before=code.value.slice(0,p).split('\n');$('status').textContent=`Ln: ${before.length}  Col: ${before[before.length-1].length}`}
+function saveHistory(){if(!code.value.trim())return;historyItems.unshift({date:new Date().toLocaleString(),value:code.value});historyItems=historyItems.slice(0,12);localStorage.setItem('mishra_html_history',JSON.stringify(historyItems))}
+function run(){lastOutput=code.value;frame.srcdoc=lastOutput;saveHistory();toast('HTML preview updated')}
+function download(){let blob=new Blob([code.value],{type:'text/html;charset=utf-8'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='mishra-ji.html';a.click();URL.revokeObjectURL(a.href)}
+function beautifyHTML(html, indent){let tokens=html.replace(/>\s*</g,'>\\n<').split('\n'), depth=0, out=[];for(let raw of tokens){let s=raw.trim();if(!s)continue;if(/^<\\/(?!html)/i.test(s)||/^<\\/html/i.test(s))depth=Math.max(0,depth-1);out.push(indent.repeat(depth)+s);if(/^<(?![!/])[^>]+>$/.test(s)&&!/^<(area|base|br|col|embed|hr|img|input|link|meta|param|source|track|wbr)(\\s|\\/|>)/i.test(s)&&!/\\/>$/.test(s)&&!/<\\/[^>]+>$/.test(s)&&!/^<(script|style)\\b/i.test(s))depth++;}return out.join('\n')}
+function minifyHTML(html){return html.replace(/<!--[\s\S]*?-->/g,'').replace(/>\\s+</g,'><').replace(/[\t\r\n]+/g,' ').replace(/\s{2,}/g,' ').trim()}
+function copy(){navigator.clipboard.writeText(code.value).then(()=>toast('HTML copied')).catch(()=>{code.select();document.execCommand('copy');toast('HTML copied')})}
+$('fileBtn').onclick=$('openFile').onclick=()=>$('fileInput').click();
+$('fileInput').onchange=async e=>{let f=e.target.files[0];if(f){code.value=await f.text();updateLines();updateStatus();if($('auto').checked)run();toast('File loaded')}e.target.value=''};
+$('urlBtn').onclick=()=>$('urlDialog').showModal();$('cancelUrl').onclick=()=>$('urlDialog').close();
+$('loadUrl').onclick=async()=>{let u=$('urlInput').value.trim();if(!u)return toast('Please enter a URL');try{new URL(u)}catch{return toast('Enter a valid http/https URL')} $('loadUrl').disabled=true;$('loadUrl').textContent='Loading…';try{let r=await fetch('/api/fetch?url='+encodeURIComponent(u));let d=await r.json();if(!r.ok)throw Error(d.error||'Could not load URL');code.value=d.html;updateLines();updateStatus();if($('auto').checked)run();$('urlDialog').close();toast('URL loaded successfully')}catch(e){toast(e.message+' — deploy with included API backend')}finally{$('loadUrl').disabled=false;$('loadUrl').textContent='Load URL'}};
+$('run').onclick=run;$('topBeautify').onclick=$('beautify').onclick=()=>{code.value=beautifyHTML(code.value,$('spaces').value==='tab'?'\\t':' '.repeat(+$('spaces').value||2));updateLines();updateStatus();if($('auto').checked)run();toast('HTML formatted')};
+$('minify').onclick=()=>{code.value=minifyHTML(code.value);updateLines();updateStatus();if($('auto').checked)run();toast('HTML minified')};
+$('download').onclick=$('downloadOutput').onclick=$('saveTop').onclick=$('saveOutput').onclick=download;
+$('copyTop').onclick=$('copyOutput').onclick=copy;
+$('clearTop').onclick=()=>{if(confirm('Clear editor content?')){code.value='';updateLines();updateStatus();frame.srcdoc='';toast('Editor cleared')}};
+$('clearOutput').onclick=()=>{frame.srcdoc='';lastOutput='';toast('Output cleared')};
+$('openPreview').onclick=()=>{let w=window.open();if(w){w.document.open();w.document.write(lastOutput||code.value);w.document.close()}else toast('Allow popups to open preview')};
+$('indentIcon').onclick=()=>{$('spaces').focus();toast('Choose 2 Space, 4 Space or Tab below')};
+$('history').onclick=()=>{let list=$('historyList');list.innerHTML='';if(!historyItems.length)list.textContent='No history yet.';historyItems.forEach((it,i)=>{let b=document.createElement('button');b.style='display:block;width:100%;text-align:left;margin:6px 0;padding:10px;border:1px solid #ddd;border-radius:6px;background:#fff';b.textContent=it.date+' — '+it.value.slice(0,55).replace(/\n/g,' ');b.onclick=()=>{code.value=it.value;updateLines();updateStatus();$('historyDialog').close();if($('auto').checked)run()};list.appendChild(b)});$('historyDialog').showModal()};
+$('closeHistory').onclick=()=>$('historyDialog').close();
+code.addEventListener('input',()=>{updateLines();updateStatus();if($('auto').checked){clearTimeout(timer);timer=setTimeout(()=>{lastOutput=code.value;frame.srcdoc=lastOutput},350)}});
+code.addEventListener('scroll',()=>{$('lineNumbers').scrollTop=code.scrollTop});code.addEventListener('click',updateStatus);code.addEventListener('keyup',updateStatus);
+code.addEventListener('keydown',e=>{if(e.key==='Tab'){e.preventDefault();let s=code.selectionStart,en=code.selectionEnd,t=$('spaces').value==='tab'?'\\t':' '.repeat(+$('spaces').value||2);code.setRangeText(t,s,en,'end');updateLines();updateStatus()}});
+window.addEventListener('beforeunload',()=>{if(code.value.trim())localStorage.setItem('mishra_html_draft',code.value)});
+code.value=localStorage.getItem('mishra_html_draft')||'';updateLines();updateStatus();if(code.value&&$('auto').checked){lastOutput=code.value;frame.srcdoc=lastOutput}
+</script>
+</body></html>
